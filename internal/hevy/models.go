@@ -132,18 +132,20 @@ type Workout struct {
 
 // Exercise represents an exercise in Hevy.
 type Exercise struct {
-	Index      *int `json:"index"`
+	Index      *int   `json:"index"`
 	Title      string `json:"title"`
 	Notes      string `json:"notes"`
-	SupersetId *int `json:"superset_id"`
+	SupersetId *int   `json:"superset_id"`
 	Set        []Set  `json:"sets"`
 }
 
 // Set represents a set in Hevy.
 type Set struct {
-	ID        string   `json:"id"`
-	Weight    *float64 `json:"weight"`   // nullable
-	Reps      *int     `json:"reps"`     // nullable
-	Duration  *float64 `json:"duration"` // nullable
-	Completed bool     `json:"completed"`
+	Index           *int     `json:"index"`
+	Type            string   `json:"type"`             //warmup | normal
+	WeightKg        *float64 `json:"weight"`           // nullable
+	Reps            *int     `json:"reps"`             // nullable
+	DistanceMeters  *int     `json:"distance_meters"`  // nullable
+	DurationSeconds *int     `json:"duration_seconds"` // nullable
+	CustomMetric    *int     `json:"custom_metric"`    // nullable
 }

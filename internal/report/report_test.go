@@ -13,7 +13,7 @@ import (
 
 // baseRoutine creates a base routine for testing
 func baseRoutine() hevy.Routine {
-	idx := 1
+
 	return hevy.Routine{
 		ID:        "routine1",
 		Title:     "Upper Body",
@@ -22,24 +22,26 @@ func baseRoutine() hevy.Routine {
 		CreatedAt: time.Time{},
 		Exercises: []hevy.Exercise{
 			{
-				Index:   &idx,
-				Title: "Bench Press",
-				Notes: "",
+				Index:      intPtr(0),
+				Title:      "Bench Press",
+				Notes:      "",
 				SupersetId: nil,
 				Set: []hevy.Set{
 					{
-						ID:        "set1",
-						Weight:    float64Ptr(135),
-						Reps:      intPtr(10),
-						Duration:  nil,
-						Completed: true,
+						Index:           intPtr(1),
+						WeightKg:        float64Ptr(135),
+						Reps:            intPtr(10),
+						DistanceMeters:  nil,
+						DurationSeconds: nil,
+						CustomMetric:    nil,
 					},
 					{
-						ID:        "set2",
-						Weight:    float64Ptr(135),
-						Reps:      intPtr(10),
-						Duration:  nil,
-						Completed: true,
+						Index:           intPtr(2),
+						WeightKg:        float64Ptr(135),
+						Reps:            intPtr(10),
+						DistanceMeters:  nil,
+						DurationSeconds: nil,
+						CustomMetric:    nil,
 					},
 				},
 			},
@@ -62,17 +64,18 @@ func baseWorkout() hevy.Workout {
 		Media:       []any{},
 		Exercises: []hevy.Exercise{
 			{
-				Index:   &idx,
-				Title: "Squats",
-				Notes: "",
+				Index:      &idx,
+				Title:      "Squats",
+				Notes:      "",
 				SupersetId: nil,
 				Set: []hevy.Set{
 					{
-						ID:        "set1",
-						Weight:    float64Ptr(135),
-						Reps:      intPtr(10),
-						Duration:  nil,
-						Completed: true,
+						Index:           intPtr(1),
+						WeightKg:        float64Ptr(135),
+						Reps:            intPtr(10),
+						DistanceMeters:  nil,
+						DurationSeconds: nil,
+						CustomMetric:    nil,
 					},
 				},
 			},
@@ -232,8 +235,6 @@ func TestFormatWorkouts(t *testing.T) {
 		})
 	}
 
-
-
 }
 
 func TestFormatRoutine(t *testing.T) {
@@ -339,7 +340,6 @@ func TestFormatRoutine(t *testing.T) {
 		})
 	}
 
-
 }
 
 func TestFormatWorkout(t *testing.T) {
@@ -444,8 +444,6 @@ func TestFormatWorkout(t *testing.T) {
 			}
 		})
 	}
-
-
 
 }
 
@@ -605,7 +603,6 @@ func TestFormatRoutineHeader(t *testing.T) {
 		})
 	}
 
-
 }
 
 func TestFormatWorkoutHeader(t *testing.T) {
@@ -687,7 +684,6 @@ func TestFormatWorkoutHeader(t *testing.T) {
 		})
 	}
 
-
 }
 
 func TestFormatSet(t *testing.T) {
@@ -707,13 +703,14 @@ func TestFormatSet(t *testing.T) {
 				Writer: &bytes.Buffer{},
 			},
 			set: hevy.Set{
-				ID:        "set1",
-				Weight:    float64Ptr(135),
-				Reps:      intPtr(10),
-				Duration:  nil,
-				Completed: true,
+				Index:           intPtr(1),
+				WeightKg:        float64Ptr(60),
+				Reps:            intPtr(10),
+				DistanceMeters:  nil,
+				DurationSeconds: nil,
+				CustomMetric:    nil,
 			},
-			want:    "1  135 lbs X 10 reps",
+			want:    "1  132 lbs X 10 reps",
 			wantErr: false,
 		},
 		{
@@ -725,11 +722,12 @@ func TestFormatSet(t *testing.T) {
 				Writer: &bytes.Buffer{},
 			},
 			set: hevy.Set{
-				ID:        "set1",
-				Weight:    float64Ptr(61.2),
-				Reps:      intPtr(10),
-				Duration:  nil,
-				Completed: true,
+				Index:           intPtr(1),
+				WeightKg:        float64Ptr(61.2),
+				Reps:            intPtr(10),
+				DistanceMeters:  nil,
+				DurationSeconds: nil,
+				CustomMetric:    nil,
 			},
 			want:    "1  61.2 kg X 10 reps",
 			wantErr: false,
@@ -743,13 +741,14 @@ func TestFormatSet(t *testing.T) {
 				Writer: &bytes.Buffer{},
 			},
 			set: hevy.Set{
-				ID:        "set1",
-				Weight:    float64Ptr(135),
-				Reps:      nil,
-				Duration:  nil,
-				Completed: true,
+				Index:           intPtr(1),
+				WeightKg:        float64Ptr(60),
+				Reps:            nil,
+				DistanceMeters:  nil,
+				DurationSeconds: nil,
+				CustomMetric:    nil,
 			},
-			want:    "1  135 lbs X ... reps",
+			want:    "1  132 lbs X ... reps",
 			wantErr: false,
 		},
 		{
@@ -761,11 +760,12 @@ func TestFormatSet(t *testing.T) {
 				Writer: nil,
 			},
 			set: hevy.Set{
-				ID:        "set1",
-				Weight:    float64Ptr(135),
-				Reps:      intPtr(10),
-				Duration:  nil,
-				Completed: true,
+				Index:           intPtr(1),
+				WeightKg:        float64Ptr(135),
+				Reps:            intPtr(10),
+				DistanceMeters:  nil,
+				DurationSeconds: nil,
+				CustomMetric:    nil,
 			},
 			want:    "",
 			wantErr: true,
@@ -798,7 +798,7 @@ func TestFormatSet(t *testing.T) {
 }
 
 func TestFormatExercise(t *testing.T) {
-	idx := 1
+
 	tests := []struct {
 		name     string
 		opts     Options
@@ -815,21 +815,22 @@ func TestFormatExercise(t *testing.T) {
 				Writer: &bytes.Buffer{},
 			},
 			exercise: hevy.Exercise{
-				Index:   &idx,
-				Title: "Bench Press",
-				Notes: "",
+				Index:      intPtr(1),
+				Title:      "Bench Press",
+				Notes:      "",
 				SupersetId: nil,
 				Set: []hevy.Set{
 					{
-						ID:        "set1",
-						Weight:    float64Ptr(135),
-						Reps:      intPtr(10),
-						Duration:  nil,
-						Completed: true,
+						Index:           intPtr(1),
+						WeightKg:        float64Ptr(60),
+						Reps:            intPtr(10),
+						DistanceMeters:  nil,
+						DurationSeconds: nil,
+						CustomMetric:    nil,
 					},
 				},
 			},
-			want:    "Bench Press\n  1  135 lbs X 10 reps",
+			want:    "Bench Press\n  1  132 lbs X 10 reps",
 			wantErr: false,
 		},
 		{
@@ -841,17 +842,18 @@ func TestFormatExercise(t *testing.T) {
 				Writer: nil,
 			},
 			exercise: hevy.Exercise{
-				Index:   &idx,
-				Title: "Bench Press",
-				Notes: "",
+				Index:      intPtr(1),
+				Title:      "Bench Press Modified",
+				Notes:      "",
 				SupersetId: nil,
 				Set: []hevy.Set{
 					{
-						ID:        "set1",
-						Weight:    float64Ptr(135),
-						Reps:      intPtr(10),
-						Duration:  nil,
-						Completed: true,
+						Index:           intPtr(1),
+						WeightKg:        float64Ptr(135),
+						Reps:            intPtr(10),
+						DistanceMeters:  nil,
+						DurationSeconds: nil,
+						CustomMetric:    nil,
 					},
 				},
 			},
@@ -882,7 +884,6 @@ func TestFormatExercise(t *testing.T) {
 			}
 		})
 	}
-
 
 }
 

@@ -7,7 +7,10 @@ import (
 	"strings"
 
 	"github.com/tonygilkerson/hevy-report/internal/hevy"
+	// "golang.org/x/tools/go/analysis/passes/nilfunc"
 )
+
+const kgToLbs = 2.2046226218
 
 // Units represents the unit system for weight display
 type Units string
@@ -122,21 +125,22 @@ func FormatSet(opts Options, set hevy.Set) (string, error) {
 		return "", fmt.Errorf("writer cannot be nil")
 	}
 
-	// Determine set label
-	setLabel := ""
-	if set.Completed {
-		setLabel = "1" // Default to 1 for completed sets
-	} else {
-		setLabel = "?" // Placeholder for incomplete sets
+	setLabel := "?"
+	if set.Index != nil {
+		setLabel = fmt.Sprintf("%d", *set.Index) //non nill default
+		if set.Type == "warmup" {
+			setLabel = "W"
+		}
 	}
-
+	
 	// Format weight
 	weightStr := ""
-	if set.Weight != nil {
+	if set.WeightKg != nil {
 		if opts.Units == UnitsKg {
-			weightStr = fmt.Sprintf("%.1f kg", *set.Weight)
+			weightStr = fmt.Sprintf("%.1f kg", *set.WeightKg)
 		} else {
-			weightStr = fmt.Sprintf("%.0f lbs", *set.Weight)
+			lbs := *set.WeightKg * kgToLbs
+			weightStr = fmt.Sprintf("%.0f lbs", lbs)
 		}
 	}
 
@@ -204,7 +208,7 @@ func FormatRoutine(opts Options, routine hevy.Routine) error {
 		for _, exercise := range routine.Exercises {
 			// Handle supersets
 			indent := "- "
-			if exercise.Index != nil {
+			if exercise.SupersetId != nil && *exercise.SupersetId > 0 {
 				indent = "- | "
 			}
 			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Title)
@@ -255,7 +259,7 @@ func FormatWorkout(opts Options, workout hevy.Workout) error {
 		for _, exercise := range workout.Exercises {
 			// Handle supersets
 			indent := "- "
-			if exercise.Index != nil {
+			if exercise.SupersetId != nil && *exercise.SupersetId > 0   {
 				indent = "- | "
 			}
 			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Title)
