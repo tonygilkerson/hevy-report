@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/tonygilkerson/hevy-report/internal/hevy"
 )
@@ -53,8 +54,13 @@ func FormatRoutines(opts Options, routines []hevy.Routine) error {
 		return encoder.Encode(routines)
 	}
 
-	// For now, we'll just implement the basic structure
-	// Actual formatting will be implemented in later steps
+	for i, routine := range routines {
+		if i > 0 {
+			fmt.Fprintln(opts.Writer)
+		}
+		FormatRoutine(opts, routine)
+	}
+
 	return nil
 }
 
@@ -70,8 +76,13 @@ func FormatWorkouts(opts Options, workouts []hevy.Workout) error {
 		return encoder.Encode(workouts)
 	}
 
-	// For now, we'll just implement the basic structure
-	// Actual formatting will be implemented in later steps
+	for i, workout := range workouts {
+		if i > 0 {
+			fmt.Fprintln(opts.Writer)
+		}
+		FormatWorkout(opts, workout)
+	}
+
 	return nil
 }
 
@@ -81,9 +92,14 @@ func FormatRoutineHeader(opts Options, routine hevy.Routine) (string, error) {
 		return "", fmt.Errorf("writer cannot be nil")
 	}
 
-	// For now, we'll just return a basic header
-	// Actual implementation will be in later steps
-	return routine.Title, nil
+	// Check if routine has a folder ID
+	if routine.FolderID != nil {
+		// We would need to fetch the folder name here in a real implementation
+		// For now, just return the title with folder info
+		return fmt.Sprintf("%s (folder: <folder_name>)", routine.Title), nil
+	} else {
+		return routine.Title, nil
+	}
 }
 
 // FormatWorkoutHeader formats a workout header according to the options
@@ -92,8 +108,6 @@ func FormatWorkoutHeader(opts Options, workout hevy.Workout) (string, error) {
 		return "", fmt.Errorf("writer cannot be nil")
 	}
 
-	// For now, we'll just return a basic header
-	// Actual implementation will be in later steps
 	return workout.Title, nil
 }
 
@@ -103,9 +117,34 @@ func FormatSet(opts Options, set hevy.Set) (string, error) {
 		return "", fmt.Errorf("writer cannot be nil")
 	}
 
-	// For now, we'll just return a basic string representation
-	// Actual implementation will be in later steps
-	return "", nil
+	// Determine set label
+	setLabel := ""
+	if set.Completed {
+		setLabel = "1" // Default to 1 for completed sets
+	} else {
+		setLabel = "?" // Placeholder for incomplete sets
+	}
+
+	// Format weight
+	weightStr := ""
+	if set.Weight != nil {
+		if opts.Units == UnitsKg {
+			weightStr = fmt.Sprintf("%.1f kg", *set.Weight)
+		} else {
+			weightStr = fmt.Sprintf("%.0f lbs", *set.Weight)
+		}
+	}
+
+	// Format reps
+	repsStr := ""
+	if set.Reps != nil {
+		repsStr = fmt.Sprintf("%d reps", *set.Reps)
+	} else {
+		repsStr = "... reps"
+	}
+
+	// Combine into final string
+	return fmt.Sprintf("%s  %s X %s", setLabel, weightStr, repsStr), nil
 }
 
 // FormatExercise formats an exercise according to the options
@@ -114,9 +153,21 @@ func FormatExercise(opts Options, exercise hevy.Exercise) (string, error) {
 		return "", fmt.Errorf("writer cannot be nil")
 	}
 
-	// For now, we'll just return a basic string representation
-	// Actual implementation will be in later steps
-	return "", nil
+	var lines []string
+	lines = append(lines, exercise.Name)
+
+	// Add sets based on detail level
+	if opts.Detail == DetailDetailed || opts.Detail == DetailExpanded {
+		for _, set := range exercise.Set {
+			setStr, err := FormatSet(opts, set)
+			if err != nil {
+				return "", err
+			}
+			lines = append(lines, "  "+setStr)
+		}
+	}
+
+	return strings.Join(lines, "\n"), nil
 }
 
 // FormatRoutine formats a routine according to the options
@@ -125,9 +176,49 @@ func FormatRoutine(opts Options, routine hevy.Routine) error {
 		return fmt.Errorf("writer cannot be nil")
 	}
 
-	// For now, we'll just return a basic string representation
-	// Actual implementation will be in later steps
-	return nil
+	// Format header
+	header, err := FormatRoutineHeader(opts, routine)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(opts.Writer, header)
+
+	// Handle different detail levels
+	switch opts.Detail {
+	case DetailList:
+		// Header only
+		return nil
+	case DetailCompact:
+		// Header + exercises
+		for _, exercise := range routine.Exercises {
+			fmt.Fprintf(opts.Writer, "- %s\n", exercise.Name)
+		}
+		return nil
+	case DetailDetailed, DetailExpanded:
+		// Detailed format with sets
+		for _, exercise := range routine.Exercises {
+			// Handle supersets
+			indent := "- "
+			if exercise.ID != "" {
+				indent = "- | "
+			}
+			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Name)
+
+			// Add sets if detailed or expanded
+			if opts.Detail == DetailDetailed || opts.Detail == DetailExpanded {
+				for _, set := range exercise.Set {
+					setStr, err := FormatSet(opts, set)
+					if err != nil {
+						return err
+					}
+					fmt.Fprintf(opts.Writer, "  %s\n", setStr)
+				}
+			}
+		}
+		return nil
+	default:
+		return fmt.Errorf("unsupported detail level: %s", opts.Detail)
+	}
 }
 
 // FormatWorkout formats a workout according to the options
@@ -136,7 +227,47 @@ func FormatWorkout(opts Options, workout hevy.Workout) error {
 		return fmt.Errorf("writer cannot be nil")
 	}
 
-	// For now, we'll just return a basic string representation
-	// Actual implementation will be in later steps
-	return nil
+	// Format header
+	header, err := FormatWorkoutHeader(opts, workout)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(opts.Writer, header)
+
+	// Handle different detail levels
+	switch opts.Detail {
+	case DetailList:
+		// Header only
+		return nil
+	case DetailCompact:
+		// Header + exercises
+		for _, exercise := range workout.Exercises {
+			fmt.Fprintf(opts.Writer, "- %s\n", exercise.Name)
+		}
+		return nil
+	case DetailDetailed, DetailExpanded:
+		// Detailed format with sets
+		for _, exercise := range workout.Exercises {
+			// Handle supersets
+			indent := "- "
+			if exercise.ID != "" {
+				indent = "- | "
+			}
+			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Name)
+
+			// Add sets if detailed or expanded
+			if opts.Detail == DetailDetailed || opts.Detail == DetailExpanded {
+				for _, set := range exercise.Set {
+					setStr, err := FormatSet(opts, set)
+					if err != nil {
+						return err
+					}
+					fmt.Fprintf(opts.Writer, "  %s\n", setStr)
+				}
+			}
+		}
+		return nil
+	default:
+		return fmt.Errorf("unsupported detail level: %s", opts.Detail)
+	}
 }
