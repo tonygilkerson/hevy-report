@@ -51,3 +51,14 @@ Implement only Step 3 in `internal/report/`. Follow these guidelines for the tes
 - Include an error test case when `opts.Writer` is nil.
 
 Stop once `go test -v ./internal/report` succeeds.
+
+## Prompt 4
+
+Read the following:
+
+* plans/02-report-and-cli.md
+* docs/cli-design.md
+
+Then perform the following tasks:
+
+* Implement only Step 4 in `internal/cmd/`.

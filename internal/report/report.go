@@ -38,6 +38,11 @@ type Options struct {
 	// Detail level for report verbosity
 	Detail DetailLevel
 
+	// Pagination
+	Page    int
+	PageSize  int
+	All     bool
+
 	// Writer to write the output to
 	Writer io.Writer
 }

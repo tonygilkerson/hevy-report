@@ -3,11 +3,33 @@ package hevy
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 )
+
+func TestNewClient(t *testing.T) {
+	// Set up test environment
+	os.Setenv("HEVY_API_KEY", "test-api-key")
+
+	// Test default client creation
+	client, err := NewClient()
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
+
+	// Test that the client has correct fields
+	if client.baseURL != DefaultBaseURL {
+		t.Errorf("Expected base URL %s, got %s", DefaultBaseURL, client.baseURL)
+	}
+
+	// Test that the client has correct API key
+	if client.apiKey != "test-api-key" {
+		t.Errorf("Expected API key 'test-api-key', got %s", client.apiKey)
+	}
+}
 
 func TestClient_GetRoutines(t *testing.T) {
 	// Create a test server
@@ -31,10 +53,14 @@ func TestClient_GetRoutines(t *testing.T) {
 	}))
 	defer server.Close()
 
+	// Set up test environment
+	os.Setenv("HEVY_API_KEY", "test-api-key")
+
 	// Create client with test server
-	client := NewClient("test-api-key", &http.Client{
-		Timeout: 10 * time.Second,
-	})
+	client, err := NewClient()
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
 
 	// Override baseURL to point to test server
 	client.baseURL = server.URL
@@ -72,10 +98,14 @@ func TestClient_GetWorkouts(t *testing.T) {
 	}))
 	defer server.Close()
 
+	// Set up test environment
+	os.Setenv("HEVY_API_KEY", "test-api-key")
+
 	// Create client with test server
-	client := NewClient("test-api-key", &http.Client{
-		Timeout: 10 * time.Second,
-	})
+	client, err := NewClient()
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
 
 	// Override baseURL to point to test server
 	client.baseURL = server.URL
@@ -109,10 +139,14 @@ func TestClient_GetRoutineFolderByID(t *testing.T) {
 	}))
 	defer server.Close()
 
+	// Set up test environment
+	os.Setenv("HEVY_API_KEY", "test-api-key")
+
 	// Create client with test server
-	client := NewClient("test-api-key", &http.Client{
-		Timeout: 10 * time.Second,
-	})
+	client, err := NewClient()
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
 
 	// Override baseURL to point to test server
 	client.baseURL = server.URL

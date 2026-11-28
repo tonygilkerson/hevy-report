@@ -305,22 +305,6 @@ func TestFormatRoutine(t *testing.T) {
 		},
 	}
 
-	// for _, tt := range tests {
-	// 	t.Run(tt.name, func(t *testing.T) {
-	// 		buf := &bytes.Buffer{}
-	// 		tt.opts.Writer = buf
-
-	// 		err := FormatRoutine(tt.opts, tt.routine)
-	// 		if (err != nil) != tt.wantErr {
-	// 			t.Errorf("FormatRoutine() error = %v, wantErr %v", err, tt.wantErr)
-	// 		}
-
-	// 		if !tt.wantErr && buf.Len() == 0 {
-	// 			t.Error("FormatRoutine() produced no output")
-	// 		}
-	// 	})
-	// }
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := FormatRoutine(tt.opts, tt.routine)

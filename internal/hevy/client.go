@@ -3,6 +3,7 @@ package hevy
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -13,8 +14,24 @@ type Client struct {
 	httpClient *http.Client
 }
 
+// NewClient creates a new Hevy API client.
+func NewClient() (*Client, error) {
+	apiKey := os.Getenv("HEVY_API_KEY")
+	if apiKey == "" {
+		return nil, fmt.Errorf("HEVY_API_KEY environment variable not set")
+	}
+
+	httpClient := &http.Client{Timeout: 10 * time.Second}
+
+	return &Client{
+		baseURL:    "https://api.hevyapp.com/v1",
+		apiKey:     apiKey,
+		httpClient: httpClient,
+	}, nil
+}
+
 // NewClientWithHTTPClient creates a new Hevy API client with a custom HTTP client.
-func NewClient(
+func NewClientWithHTTPClient(
 	// apiKey Used in auth header to access Hevy API
 	apiKey string,
 

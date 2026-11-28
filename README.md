@@ -42,3 +42,22 @@ Use **Unsloth Desktop App** to chat out plans and use web search, use the pi cod
 go build ./cmd/hevy-report && rm -f hevy-report
 echo "0 is good"; go vet ./...; echo $?
 ```
+
+Example build:
+
+```sh
+go build -o hevy-report .
+```
+
+Usage examples:
+
+```sh
+# Default: page 1, page-size 10, detailed format, lbs
+hevy-report routines
+
+# Fetch all routines in compact format
+hevy-report routines --all --detail compact
+
+# Fetch page 2 as JSON
+hevy-report routines --page 2 --page-size 5 --json
+```
