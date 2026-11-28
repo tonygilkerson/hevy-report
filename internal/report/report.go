@@ -159,7 +159,7 @@ func FormatExercise(opts Options, exercise hevy.Exercise) (string, error) {
 	}
 
 	var lines []string
-	lines = append(lines, exercise.Name)
+	lines = append(lines, exercise.Title)
 
 	// Add sets based on detail level
 	if opts.Detail == DetailDetailed || opts.Detail == DetailExpanded {
@@ -196,7 +196,7 @@ func FormatRoutine(opts Options, routine hevy.Routine) error {
 	case DetailCompact:
 		// Header + exercises
 		for _, exercise := range routine.Exercises {
-			fmt.Fprintf(opts.Writer, "- %s\n", exercise.Name)
+			fmt.Fprintf(opts.Writer, "- %s\n", exercise.Title)
 		}
 		return nil
 	case DetailDetailed, DetailExpanded:
@@ -204,10 +204,10 @@ func FormatRoutine(opts Options, routine hevy.Routine) error {
 		for _, exercise := range routine.Exercises {
 			// Handle supersets
 			indent := "- "
-			if exercise.ID != "" {
+			if exercise.Index != nil {
 				indent = "- | "
 			}
-			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Name)
+			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Title)
 
 			// Add sets if detailed or expanded
 			if opts.Detail == DetailDetailed || opts.Detail == DetailExpanded {
@@ -247,7 +247,7 @@ func FormatWorkout(opts Options, workout hevy.Workout) error {
 	case DetailCompact:
 		// Header + exercises
 		for _, exercise := range workout.Exercises {
-			fmt.Fprintf(opts.Writer, "- %s\n", exercise.Name)
+			fmt.Fprintf(opts.Writer, "- %s\n", exercise.Title)
 		}
 		return nil
 	case DetailDetailed, DetailExpanded:
@@ -255,10 +255,10 @@ func FormatWorkout(opts Options, workout hevy.Workout) error {
 		for _, exercise := range workout.Exercises {
 			// Handle supersets
 			indent := "- "
-			if exercise.ID != "" {
+			if exercise.Index != nil {
 				indent = "- | "
 			}
-			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Name)
+			fmt.Fprintf(opts.Writer, "%s%s\n", indent, exercise.Title)
 
 			// Add sets if detailed or expanded
 			if opts.Detail == DetailDetailed || opts.Detail == DetailExpanded {

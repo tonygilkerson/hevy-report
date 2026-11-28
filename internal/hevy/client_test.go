@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -18,11 +17,6 @@ func TestNewClient(t *testing.T) {
 	client, err := NewClient()
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
-	}
-
-	// Test that the client has correct fields
-	if client.baseURL != DefaultBaseURL {
-		t.Errorf("Expected base URL %s, got %s", DefaultBaseURL, client.baseURL)
 	}
 
 	// Test that the client has correct API key

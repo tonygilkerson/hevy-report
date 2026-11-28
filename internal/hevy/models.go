@@ -132,9 +132,11 @@ type Workout struct {
 
 // Exercise represents an exercise in Hevy.
 type Exercise struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Set  []Set  `json:"sets"`
+	Index      *int `json:"index"`
+	Title      string `json:"title"`
+	Notes      string `json:"notes"`
+	SupersetId *int `json:"superset_id"`
+	Set        []Set  `json:"sets"`
 }
 
 // Set represents a set in Hevy.

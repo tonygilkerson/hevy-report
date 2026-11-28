@@ -4,7 +4,25 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	// "os"
+	"net/http/httputil"
 )
+
+// For debugging
+func dumpHTTPResponse(resp *http.Response, includeBody bool) {
+	if resp == nil {
+		fmt.Println("response is <nil>")
+		return
+	}
+
+	raw, err := httputil.DumpResponse(resp, includeBody)
+	if err != nil {
+		fmt.Printf("failed to dump response: %v\n", err)
+		return
+	}
+
+	fmt.Println(string(raw))
+}
 
 // GetRoutineFolderByID gets a routine folder by its ID.
 func (c *Client) GetRoutineFolderByID(id int) (*RoutineFolder, error) {
@@ -68,6 +86,11 @@ func (c *Client) GetRoutines(page, pageSize int) (*RoutineResponse, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&response); err != nil {
 		return nil, fmt.Errorf("failed to decode response: %w", err)
 	}
+
+	// //AEGDEBUG
+	// fmt.Printf("DEBUG \n%v",response)
+	// // dumpHTTPResponse(resp,true)
+	// os.Exit(1)
 
 	return &response, nil
 }

@@ -13,6 +13,7 @@ import (
 
 // baseRoutine creates a base routine for testing
 func baseRoutine() hevy.Routine {
+	idx := 1
 	return hevy.Routine{
 		ID:        "routine1",
 		Title:     "Upper Body",
@@ -21,8 +22,10 @@ func baseRoutine() hevy.Routine {
 		CreatedAt: time.Time{},
 		Exercises: []hevy.Exercise{
 			{
-				ID:   "ex1",
-				Name: "Bench Press",
+				Index:   &idx,
+				Title: "Bench Press",
+				Notes: "",
+				SupersetId: nil,
 				Set: []hevy.Set{
 					{
 						ID:        "set1",
@@ -46,6 +49,7 @@ func baseRoutine() hevy.Routine {
 
 // baseWorkout creates a base workout for testing
 func baseWorkout() hevy.Workout {
+	idx := 1
 	return hevy.Workout{
 		ID:          "workout1",
 		Title:       "Morning Workout",
@@ -58,8 +62,10 @@ func baseWorkout() hevy.Workout {
 		Media:       []any{},
 		Exercises: []hevy.Exercise{
 			{
-				ID:   "ex1",
-				Name: "Squats",
+				Index:   &idx,
+				Title: "Squats",
+				Notes: "",
+				SupersetId: nil,
 				Set: []hevy.Set{
 					{
 						ID:        "set1",
@@ -792,6 +798,7 @@ func TestFormatSet(t *testing.T) {
 }
 
 func TestFormatExercise(t *testing.T) {
+	idx := 1
 	tests := []struct {
 		name     string
 		opts     Options
@@ -808,8 +815,10 @@ func TestFormatExercise(t *testing.T) {
 				Writer: &bytes.Buffer{},
 			},
 			exercise: hevy.Exercise{
-				ID:   "ex1",
-				Name: "Bench Press",
+				Index:   &idx,
+				Title: "Bench Press",
+				Notes: "",
+				SupersetId: nil,
 				Set: []hevy.Set{
 					{
 						ID:        "set1",
@@ -832,8 +841,10 @@ func TestFormatExercise(t *testing.T) {
 				Writer: nil,
 			},
 			exercise: hevy.Exercise{
-				ID:   "ex1",
-				Name: "Bench Press",
+				Index:   &idx,
+				Title: "Bench Press",
+				Notes: "",
+				SupersetId: nil,
 				Set: []hevy.Set{
 					{
 						ID:        "set1",
