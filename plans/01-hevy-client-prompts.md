@@ -62,4 +62,4 @@ Read the following:
 - internal/hevy/models.go
 - testdata/
 
-Implement only Step 6 in internal/hevy/client_test.go.
+Implement only Step 6 in `internal/hevy/client_test.go`.
