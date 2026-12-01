@@ -93,7 +93,7 @@ func intPtr(v int) *int {
 	return &v
 }
 
-func TestFormatRoutines(t *testing.T) {
+func TestFormatRoutinesErr(t *testing.T) {
 	tests := []struct {
 		name     string
 		opts     Options
@@ -959,5 +959,79 @@ func TestUnitConversions(t *testing.T) {
 	output = buf.String()
 	if !strings.Contains(output, "kg") {
 		t.Error("Expected kg in output")
+	}
+}
+
+func TestFormatRoutines(t *testing.T) {
+	tests := []struct {
+		name     string
+		opts     Options
+		routines []hevy.Routine
+		want     string
+		wantErr  bool
+	}{
+		{
+			name: "Text output with single routine",
+			opts: Options{
+				JSON:   false,
+				Units:  UnitsLbs,
+				Detail: DetailDetailed,
+				Writer: &bytes.Buffer{},
+			},
+			routines: []hevy.Routine{baseRoutine()},
+			want: "Upper Body\n" +
+				"- Bench Press\n" +
+				"  1  298 lbs X 10 reps\n" +
+				"  2  298 lbs X 10 reps\n",
+			wantErr: false,
+		},
+		{
+			name: "Text output with multiple routines",
+			opts: Options{
+				JSON:   false,
+				Units:  UnitsLbs,
+				Detail: DetailDetailed,
+				Writer: &bytes.Buffer{},
+			},
+			routines: []hevy.Routine{baseRoutine(), baseRoutine()},
+			want: 
+			  "Upper Body\n" +
+				"- Bench Press\n" +
+				"  1  298 lbs X 10 reps\n" +
+				"  2  298 lbs X 10 reps\n" +
+				"\n" +
+				"Upper Body\n" +
+				"- Bench Press\n" +
+				"  1  298 lbs X 10 reps\n" +
+				"  2  298 lbs X 10 reps\n",
+			wantErr: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := FormatRoutines(tt.opts, tt.routines)
+
+			if tt.wantErr {
+				if err == nil {
+					t.Error("FormatRoutines() error = nil, want non-nil error")
+				}
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("FormatRoutines() unexpected error = %v", err)
+			}
+
+			buf, ok := tt.opts.Writer.(*bytes.Buffer)
+			if !ok {
+				t.Fatalf("expected *bytes.Buffer writer, got %T", tt.opts.Writer)
+			}
+
+			got := buf.String()
+			if got != tt.want {
+				t.Errorf("FormatRoutines() = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

@@ -20,6 +20,21 @@ unsloth run --model unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:Q4_K_M \
     --reasoning off \
     --no-mmproj
 
+# Trying out
+unsloth run --model unsloth/Qwen3.5-35B-A3B-MTP-GGUF:UD-Q3_K_XL \
+    -c 49152 \
+    -fa 1 \
+    --parallel 1 \
+    --load-mode none \
+    --cache-type-k q4_0 \
+    --cache-type-v q4_0 \
+    --temp 0.7 \
+    --top-p 0.8 \
+    --top-k 20 \
+    --repeat-penalty 1.08 \
+    --reasoning off \
+    --no-mmproj
+
 
 temperature=0.7, top_p=0.8, top_k=20) and introduce a light repetition penalty (around 1.05–1.1).
 # Start coding agent
